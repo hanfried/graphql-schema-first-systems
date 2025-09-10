@@ -1,0 +1,104 @@
+interface WithId {
+    id: ID!
+}
+
+interface WithDates {
+    createdAt: String!
+    updatedAt: String!
+}
+
+interface WithUser {
+    user: User!
+}
+
+type User implements WithId & WithDates {
+    id: ID!
+
+    createdAt: String!
+    updatedAt: String!
+
+    username: String!
+}
+
+type AuthPayload {
+    token: String!
+    user: User!
+}
+
+type Authenticate {
+    register(username: String!, password: String!): AuthPayload!
+    login(username: String!, password: String!): AuthPayload!
+}
+
+interface Message implements WithId & WithDates & WithUser {
+    id: ID!
+
+    createdAt: String!
+    updatedAt: String!
+
+    user: User!
+
+    content: String!
+    answers: [Answer!]!
+}
+
+union QuestionOrAnswer = Question | Answer
+
+type Question implements Message & WithId & WithDates & WithUser {
+    id: ID!
+
+    createdAt: String!
+    updatedAt: String!
+
+    user: User!
+
+    content: String!
+    answers: [Answer!]!
+
+    title: String!
+}
+
+type Answer implements Message & WithId & WithDates & WithUser {
+    id: ID!
+
+    createdAt: String!
+    updatedAt: String!
+
+    user: User!
+
+    content: String!
+    answers: [Answer!]!
+
+    to: QuestionOrAnswer
+}
+
+input CreateQuestion {
+    content: String!
+    title: String!
+}
+
+input CreateAnswer {
+    content: String!
+    title: String!
+    to: String!
+}
+
+type Interaction {
+    postQuestion(createQuestion: CreateQuestion!): String!
+    postAnswer(createAnswer: CreateAnswer!): String
+    vote(id: ID!): Int
+}
+
+type SearchResult {
+    question: Question!
+    bestAnswer: Answer!
+}
+
+type Query {
+    whoami: User!
+    search(query: String!): [SearchResult!]!
+}
+
+type Mutation {
+    auth: Authenticate
+}
